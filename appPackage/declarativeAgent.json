@@ -1,0 +1,31 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.8/schema.json",
+    "version": "v1.8",
+    "name": "ReqPilot${{APP_NAME_SUFFIX}}",
+    "description": "Look up purchase requisition status, lines, approvals, and connected purchase orders from Dynamics 365 F&O via an MCP server, with rich interactive UI.",
+    "instructions": "$[file('instruction.txt')]",
+    "conversation_starters": [
+        {
+            "title": "Check a requisition",
+            "text": "What is the status of requisition 001722?"
+        },
+        {
+            "title": "My pending approvals",
+            "text": "Show purchase requisitions waiting for my approval."
+        },
+        {
+            "title": "Requisitions by status",
+            "text": "List requisitions that are currently in review."
+        },
+        {
+            "title": "Create a requisition",
+            "text": "I would like to create a purchase requisition for a keyboard."
+        }
+    ],
+    "actions": [
+        {
+            "id": "action_1",
+            "file": "ai-plugin.json"
+        }
+    ]
+}

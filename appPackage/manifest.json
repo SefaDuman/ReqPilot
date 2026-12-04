@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.30/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.30",
+  "version": "1.0.0",
+  "id": "${{TEAMS_APP_ID}}",
+  "developer": {
+    "name": "${{DEVELOPER_NAME}}",
+    "websiteUrl": "${{DEVELOPER_WEBSITE_URL}}",
+    "privacyUrl": "${{DEVELOPER_PRIVACY_URL}}",
+    "termsOfUseUrl": "${{DEVELOPER_TERMS_URL}}"
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "name": {
+    "short": "ReqPilot${{APP_NAME_SUFFIX}}",
+    "full": "ReqPilot - Purchase Requisition Agent"
+  },
+  "description": {
+    "short": "Check and create purchase requisitions in Copilot.",
+    "full": "A declarative agent that checks purchase requisition status, lines, approvals, and connected purchase orders from Dynamics 365 Finance & Operations through an MCP server with rich interactive UI."
+  },
+  "accentColor": "#FFFFFF",
+  "supportsChannelFeatures": "tier1",
+  "composeExtensions": [],
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "declarativeAgent",
+        "file": "declarativeAgent.json"
+      }
+    ]
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": []
+}

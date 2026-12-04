@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Purchase Requisition</title>
+    <style>
+      :root {
+        --brand: #2563eb; --brand-dark: #1e40af; --line: #e5e7eb;
+        --muted: #6b7280; --text: #111827; --bg: #ffffff; --panel: #f9fafb;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        color: var(--text); background: var(--bg); font-size: 14px;
+      }
+      .wrap { padding: 16px; max-width: 900px; margin: 0 auto; }
+      .empty { color: var(--muted); padding: 24px; text-align: center; }
+      .ic { width: 14px; height: 14px; vertical-align: -2px; flex: none; }
+      .ic-package { color: #7c3aed; } .ic-dollar { color: #059669; } .ic-tag { color: #d97706; }
+      .ic-calendar { color: #2563eb; } .ic-user { color: #4f46e5; } .ic-check { color: #059669; }
+      .ic-cart { color: #2563eb; } .ic-back { color: #6b7280; }
+
+      h2 { font-size: 16px; margin: 0 0 4px; display: flex; align-items: center; gap: 6px; }
+      .sub { color: var(--muted); font-size: 12px; margin: 0 0 14px; }
+
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+      .prod {
+        border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column;
+        gap: 6px; transition: box-shadow .15s, border-color .15s;
+      }
+      .prod:hover { box-shadow: 0 4px 14px rgba(0,0,0,.06); border-color: #d1d5db; }
+      .prod-img {
+        width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; object-fit: contain;
+        background: var(--panel); border: 1px solid var(--line); margin-bottom: 2px;
+      }
+      .prod-name { font-weight: 700; line-height: 1.3; }
+      .prod-num { font-size: 11px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+      .prod-cat { font-size: 11px; color: #b45309; display: flex; align-items: center; gap: 4px; }
+      .prod-row { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
+      .prod-price { font-weight: 700; }
+      .prod-unit { font-size: 11px; color: var(--muted); }
+
+      .btn {
+        border: 1px solid var(--brand); background: var(--brand); color: #fff; border-radius: 8px;
+        padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+      }
+      .btn:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+      .btn[disabled] { opacity: .6; cursor: default; }
+      .btn-sm { padding: 5px 10px; font-size: 12px; }
+      .btn-ghost { background: #fff; color: var(--brand); }
+      .btn-ghost:hover { background: var(--panel); }
+
+      .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+      .selected {
+        display: flex; align-items: center; gap: 12px; background: var(--panel);
+        border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px;
+      }
+      .selected .prod-name { font-size: 14px; }
+      .selected-img {
+        width: 52px; height: 52px; border-radius: 8px; object-fit: contain;
+        background: #fff; border: 1px solid var(--line); flex: none;
+      }
+      .selected-main { flex: 1 1 auto; min-width: 0; }
+
+      .form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .field { display: flex; flex-direction: column; gap: 4px; }
+      .field.full { grid-column: 1 / -1; }
+      label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+      input, select, textarea {
+        font: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid var(--line);
+        border-radius: 8px; background: #fff; color: var(--text); width: 100%;
+      }
+      textarea { resize: vertical; min-height: 60px; }
+      input:focus, select:focus, textarea:focus { outline: 2px solid #bfdbfe; border-color: var(--brand); }
+      .actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
+
+      .note { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 8px;
+        padding: 8px 12px; font-size: 12px; margin-top: 12px; }
+      .suggest { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+      .suggest button {
+        border: 1px solid var(--line); background: var(--panel); color: var(--brand); border-radius: 999px;
+        padding: 6px 12px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 5px;
+      }
+      .suggest button:hover { border-color: var(--brand); background: #eff6ff; }
+      .banner { border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+      .banner.ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; }
+      .banner.err { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+      .banner h3 { margin: 0 0 4px; font-size: 15px; }
+      .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid #bfdbfe;
+        border-top-color: var(--brand); border-radius: 50%; animation: sp .7s linear infinite; vertical-align: -2px; }
+      @keyframes sp { to { transform: rotate(360deg); } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap" id="root"><div class="empty">Loading…</div></div>
+    <script>
+      const money = (v, cur) =>
+        new Intl.NumberFormat('en-US', { style: 'currency', currency: cur || 'USD', maximumFractionDigits: 2 }).format(v || 0);
+      const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      const ICON_PATHS = {
+        package: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+        dollar: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+        tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7" y2="7"/>',
+        calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+        user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+        check: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+        cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
+        back: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+      };
+      const icon = (name) => {
+        const p = ICON_PATHS[name];
+        return p ? '<svg class="ic ic-' + name + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>' : '';
+      };
+
+      // Deterministic pastel + initials placeholder (no network) when a product has no image.
+      function colorFor(seed) {
+        let hash = 0;
+        for (let i = 0; i < seed.length; i++) { hash = (hash << 5) - hash + seed.charCodeAt(i); hash |= 0; }
+        return 'hsl(' + (Math.abs(hash) % 360) + ', 55%, 82%)';
+      }
+      function placeholderImg(p) {
+        const label = (p.name || p.productNumber || '?').trim();
+        const initials = label.split(/\s+/).slice(0, 2).map((w) => (w[0] || '').toUpperCase()).join('');
+        const bg = colorFor(p.productNumber || label);
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" viewBox="0 0 240 180">' +
+          '<rect width="240" height="180" fill="' + bg + '"/>' +
+          '<text x="50%" y="50%" dy="0.35em" text-anchor="middle" font-family="Segoe UI, sans-serif" ' +
+          'font-size="56" font-weight="600" fill="#374151">' + esc(initials) + '</text></svg>';
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      }
+      function imgSrc(p) { return p.imageUrl || placeholderImg(p); }
+
+      const state = { step: 'catalog', product: null, busy: false, result: null, error: null };
+
+      function data() { return (window.openai && window.openai.toolOutput) || {}; }
+      function products() { return data().products || []; }
+      function company() { return data().company || 'USMF'; }
+
+      function plusDays(n) {
+        const d = new Date(); d.setDate(d.getDate() + n);
+        return d.toISOString().slice(0, 10);
+      }
+
+      window.__pick = (i) => { state.product = products()[i]; state.step = 'form'; state.result = null; state.error = null; render(); };
+      window.__back = () => { state.step = 'catalog'; state.error = null; render(); };
+      window.__searchAgain = (term) => {
+        try {
+          if (window.openai && window.openai.sendFollowUpMessage) {
+            window.openai.sendFollowUpMessage({ prompt: 'Create a purchase requisition for ' + term });
+          }
+        } catch (e) {}
+      };
+
+      window.__submit = async () => {
+        const p = state.product;
+        const g = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
+        const qty = parseFloat(g('f-qty')) || 1;
+        const args = {
+          name: g('f-name') || p.name,
+          purpose: g('f-purpose') || 'Consumption',
+          businessJustification: g('f-just') || undefined,
+          requestedDate: g('f-date') || undefined,
+          requesterPersonnelNumber: (g('f-req') || '').trim() || undefined,
+          company: p.company || company(),
+          lines: [{
+            itemNumber: p.itemNumber || undefined,
+            description: p.name,
+            categoryName: p.categoryName || undefined,
+            quantity: qty,
+            unit: p.unit || 'ea',
+            indicativePrice: p.indicativePrice,
+          }],
+        };
+        state.busy = true; state.error = null; render();
+        try {
+          const res = await callCreate(args);
+          const num = extractNumber(res);
+          state.busy = false;
+          if (num) { state.result = num; state.step = 'done'; }
+          else { state.error = extractError(res) || 'The requisition could not be created.'; }
+          render();
+        } catch (e) {
+          state.busy = false; state.error = (e && e.message) ? e.message : String(e); render();
+        }
+      };
+
+      window.__viewStatus = () => {
+        try {
+          if (window.openai && window.openai.sendFollowUpMessage && state.result) {
+            window.openai.sendFollowUpMessage({ prompt: 'Show the status of requisition ' + state.result });
+          }
+        } catch (e) {}
+      };
+
+      async function callCreate(args) {
+        if (window.openai && typeof window.openai.callTool === 'function') {
+          return await window.openai.callTool('create_requisition', args);
+        }
+        // Fallback: ask the assistant to create it.
+        if (window.openai && window.openai.sendFollowUpMessage) {
+          window.openai.sendFollowUpMessage({
+            prompt: 'Create a purchase requisition with these exact details: ' + JSON.stringify(args),
+          });
+          return { __delegated: true };
+        }
+        throw new Error('This host cannot submit the requisition.');
+      }
+
+      function extractNumber(res) {
+        if (!res || res.__delegated) return null;
+        const sc = res.structuredContent || (res.result && res.result.structuredContent) || res;
+        if (!sc) return null;
+        return sc.requisitionNumber || (sc.requisition && sc.requisition.requisitionNumber) || null;
+      }
+      function extractError(res) {
+        if (!res) return null;
+        if (res.__delegated) return null;
+        const sc = res.structuredContent || (res.result && res.result.structuredContent) || res;
+        return (sc && sc.error) || null;
+      }
+
+      function catalogView() {
+        const d = data();
+        const list = products();
+        if (d.error) {
+          return (
+            '<h2>' + icon('cart') + 'Create a purchase requisition</h2>' +
+            '<div class="banner err"><h3>Catalog unavailable</h3><div>' + esc(d.error) + '</div></div>'
+          );
+        }
+        if (!list.length) {
+          const terms = ['keyboard', 'coffee', 'mouse', 'printer', 'water'];
+          const chips = terms
+            .map((t) => '<button onclick="window.__searchAgain(\'' + esc(t) + '\')">' + icon('package') + esc(t) + '</button>')
+            .join('');
+          return (
+            '<h2>' + icon('cart') + 'Create a purchase requisition</h2>' +
+            '<p class="sub">No products found for "' + esc(d.query || '') + '" in ' + esc(company()) + '.</p>' +
+            '<div class="empty">Try searching for one of these:</div>' +
+            '<div class="suggest">' + chips + '</div>'
+          );
+        }
+        const header =
+          '<h2>' + icon('cart') + 'Create a purchase requisition</h2>' +
+          '<p class="sub">' + esc(list.length) + ' product(s) for "' + esc(d.query || '') + '" in ' + esc(company()) +
+          ' — pick one to continue.</p>';
+        const cards = list.map((p, i) =>
+          '<div class="prod">' +
+          '<img class="prod-img" src="' + esc(imgSrc(p)) + '" alt="" onerror="this.src=\'' + esc(placeholderImg(p)) + '\'" />' +
+          '<div class="prod-name">' + esc(p.name) + '</div>' +
+          '<div class="prod-num">' + icon('package') + ' ' + esc(p.productNumber) +
+            (p.itemNumber && p.itemNumber !== p.productNumber ? ' · ' + esc(p.itemNumber) : '') + '</div>' +
+          (p.categoryName ? '<div class="prod-cat">' + icon('tag') + ' ' + esc(p.categoryName) + '</div>' : '') +
+          '<div class="prod-row">' +
+          '<span class="prod-price">' + money(p.indicativePrice, 'USD') + ' <span class="prod-unit">/ ' + esc(p.unit || 'ea') + '</span></span>' +
+          '<button class="btn btn-sm" onclick="window.__pick(' + i + ')">Select</button>' +
+          '</div></div>').join('');
+        return header + '<div class="grid">' + cards + '</div>';
+      }
+
+      function formView() {
+        const p = state.product;
+        const busy = state.busy;
+        const err = state.error
+          ? '<div class="banner err"><h3>Couldn\u2019t create requisition</h3><div>' + esc(state.error) + '</div></div>'
+          : '';
+        return (
+          '<h2>' + icon('check') + 'Requisition details</h2>' +
+          '<p class="sub">Fill the required fields, then create the requisition in Dynamics 365 F&O.</p>' +
+          err +
+          '<div class="selected">' +
+          '<img class="selected-img" src="' + esc(imgSrc(p)) + '" alt="" onerror="this.src=\'' + esc(placeholderImg(p)) + '\'" />' +
+          '<div class="selected-main"><div class="prod-name">' + esc(p.name) + '</div>' +
+          '<div class="prod-num">' + icon('package') + ' ' + esc(p.productNumber) + ' · ' + money(p.indicativePrice, 'USD') + ' / ' + esc(p.unit || 'ea') + '</div></div>' +
+          '</div>' +
+          '<div class="card"><div class="form">' +
+          field('full', 'f-name', 'Requisition name', '<input id="f-name" value="' + esc(p.name) + '" />', 'tag') +
+          field('', 'f-qty', 'Quantity', '<input id="f-qty" type="number" min="1" step="1" value="1" />', 'package') +
+          field('', 'f-purpose', 'Purpose',
+            '<select id="f-purpose"><option value="Consumption">Consumption</option><option value="Replenishment">Replenishment</option></select>', 'tag') +
+          field('', 'f-date', 'Requested date', '<input id="f-date" type="date" value="' + plusDays(7) + '" />', 'calendar') +
+          field('', 'f-req', 'Requester personnel no.', '<input id="f-req" placeholder="Default worker" />', 'user') +
+          field('full', 'f-just', 'Business justification', '<textarea id="f-just" placeholder="Why is this needed?"></textarea>', 'tag') +
+          '</div>' +
+          '<div class="note">Indicative price only — the final price is set by D365 trade agreements when the PO is created. The requisition is created as <strong>Draft</strong>.</div>' +
+          '<div class="actions">' +
+          '<button class="btn btn-ghost" onclick="window.__back()"' + (busy ? ' disabled' : '') + '>' + icon('back') + ' Back to catalog</button>' +
+          '<button class="btn" onclick="window.__submit()"' + (busy ? ' disabled' : '') + '>' +
+            (busy ? '<span class="spin"></span> Creating…' : (icon('check') + ' Create requisition')) + '</button>' +
+          '</div></div>'
+        );
+      }
+
+      function field(cls, id, label, control, ic) {
+        return '<div class="field ' + cls + '"><label for="' + id + '">' + (ic ? icon(ic) + ' ' : '') + esc(label) + '</label>' + control + '</div>';
+      }
+
+      function doneView() {
+        const num = state.result;
+        return (
+          '<div class="banner ok"><h3>' + icon('check') + ' Requisition ' + esc(num) + ' created</h3>' +
+          '<div>Created as Draft in Dynamics 365 F&O for ' + esc(state.product ? state.product.name : '') + '.</div></div>' +
+          '<div class="actions" style="justify-content:flex-start;gap:8px;">' +
+          '<button class="btn" onclick="window.__viewStatus()">View status</button>' +
+          '<button class="btn btn-ghost" onclick="window.__back()">Create another</button>' +
+          '</div>'
+        );
+      }
+
+      function render() {
+        const root = document.getElementById('root');
+        let html;
+        if (state.step === 'done') html = doneView();
+        else if (state.step === 'form' && state.product) html = formView();
+        else html = catalogView();
+        root.innerHTML = html;
+      }
+
+      // New tool output = fresh catalog; reset to step 1.
+      window.addEventListener('openai:set_globals', () => {
+        state.step = 'catalog'; state.product = null; state.result = null; state.error = null; state.busy = false;
+        render();
+      });
+      render();
+    </script>
+  </body>
+</html>

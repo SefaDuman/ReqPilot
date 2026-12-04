@@ -1,0 +1,24 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.4/schema.json",
+    "schema_version": "v2.4",
+    "name_for_human": "ReqPilot - Purchase Requisition Agent",
+    "description_for_human": "Check purchase requisition status, lines, approvals, and connected purchase orders from Dynamics 365 F&O.",
+    "contact_email": "${{CONTACT_EMAIL}}",
+    "namespace": "purchasereq",
+    "functions": [],
+    "runtimes": [
+        {
+            "type": "RemoteMCPServer",
+            "spec": {
+                "url": "${{MCP_SERVER_URL}}"
+            },
+            "run_for_functions": [
+                "*"
+            ],
+            "auth": {
+                "type": "OAuthPluginVault",
+                "reference_id": "${{MCP_AUTH_ID}}"
+            }
+        }
+    ]
+}

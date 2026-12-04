@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Requisition Status</title>
+    <style>
+      :root {
+        --brand: #2563eb;
+        --brand-dark: #1e40af;
+        --line: #e5e7eb;
+        --muted: #6b7280;
+        --text: #111827;
+        --bg: #ffffff;
+        --panel: #f9fafb;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        font-size: 14px;
+      }
+      .wrap { padding: 16px; max-width: 860px; margin: 0 auto; }
+      .empty { color: var(--muted); padding: 24px; text-align: center; }
+      .ic { width: 14px; height: 14px; vertical-align: -2px; flex: none; }
+      .meta div span .ic { width: 13px; height: 13px; }
+      .line-meta .ic { width: 12px; height: 12px; vertical-align: -1px; }
+      h3 .ic { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+      .ic-user { color: #4f46e5; } .ic-building { color: #0891b2; } .ic-tag { color: #d97706; }
+      .ic-calendar { color: #2563eb; } .ic-package { color: #7c3aed; } .ic-bag { color: #0d9488; }
+      .ic-pin { color: #e11d48; } .ic-list { color: #4f46e5; } .ic-check { color: #059669; }
+      .ic-truck { color: #0d9488; } .ic-file { color: #2563eb; }
+      .head { border-left: 4px solid transparent; padding-left: 10px; }
+      .head.tone-info { border-left-color: #3b82f6; }
+      .head.tone-success { border-left-color: #10b981; }
+      .head.tone-danger { border-left-color: #ef4444; }
+      .head.tone-warning { border-left-color: #f59e0b; }
+      .head.tone-neutral { border-left-color: #9ca3af; }
+      .head {
+        display: flex; align-items: flex-start; gap: 12px;
+        flex-wrap: wrap; margin-bottom: 12px;
+      }
+      .head-main { flex: 1 1 260px; min-width: 0; }
+      .req-number { font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+      .req-name { margin: 2px 0 0; font-size: 18px; font-weight: 700; }
+      .req-total { font-size: 18px; font-weight: 700; white-space: nowrap; }
+      .badge {
+        display: inline-block; padding: 2px 10px; border-radius: 999px;
+        font-size: 12px; font-weight: 600; white-space: nowrap;
+      }
+      .b-success { background: #ecfdf5; color: #047857; }
+      .b-info { background: #eff6ff; color: #1d4ed8; }
+      .b-danger { background: #fef2f2; color: #b91c1c; }
+      .b-warning { background: #fffbeb; color: #b45309; }
+      .b-neutral { background: #f3f4f6; color: #4b5563; }
+      .meta {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px; background: var(--panel); border: 1px solid var(--line);
+        border-radius: 10px; padding: 12px; margin-bottom: 14px;
+      }
+      .meta div span { display: block; font-size: 11px; color: var(--muted); }
+      .meta div strong { font-size: 13px; }
+      .justify { margin: 0 0 16px; color: #374151; }
+      .notice { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: #eff6ff; color: #1d4ed8; font-size: 13px; }
+      .actions { margin: 0 0 14px; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+        border: 1px solid var(--line); background: var(--bg); color: var(--brand); font: inherit; font-weight: 600; font-size: 13px;
+      }
+      .btn:hover { background: var(--panel); }
+      h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 18px 0 8px; }
+      .timeline { list-style: none; margin: 0; padding: 0; }
+      .step { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+      .step:last-child { border-bottom: none; }
+      .dot { flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; }
+      .d-Approved { background: #10b981; }
+      .d-Pending { background: #f59e0b; }
+      .d-Rejected { background: #ef4444; }
+      .d-Skipped { background: #9ca3af; }
+      .step-body { flex: 1 1 auto; min-width: 0; }
+      .step-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .step-name { font-weight: 600; }
+      .step-role { color: var(--muted); font-size: 12px; }
+      .step-time { color: var(--muted); font-size: 12px; }
+      .step-comment { margin: 4px 0 0; color: #374151; font-size: 13px; }
+      table { width: 100%; border-collapse: collapse; }
+      .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: top; }
+      td.desc { min-width: 180px; }
+      td.line-no { color: var(--muted); width: 24px; }
+      .line-desc { font-weight: 500; }
+      .line-meta { color: var(--muted); font-size: 11px; margin-top: 3px; line-height: 1.5; }
+      th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; white-space: nowrap; }
+      td.num, th.num { text-align: right; white-space: nowrap; }
+      .mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 12px; }
+      tfoot td { border-top: 2px solid var(--line); border-bottom: none; padding-top: 10px; font-weight: 700; }
+      .tfoot-label { text-align: right; color: var(--muted); font-weight: 600; text-transform: none; }
+      .tfoot-total { font-size: 14px; }
+      .po { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }
+      .po-main { min-width: 0; }
+      .po-num { font-weight: 600; }
+      .po-vendor { color: var(--muted); font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap" id="root"><div class="empty">Loading…</div></div>
+    <script>
+      const money = (v, cur) =>
+        new Intl.NumberFormat('en-US', { style: 'currency', currency: cur || 'USD', maximumFractionDigits: 2 }).format(v || 0);
+      const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const fmtDate = (iso) => {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        return isNaN(d) ? esc(iso) : d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+      };
+      const fmtDay = (iso) => (iso ? String(iso).slice(0, 10) : '—');
+
+      const ICON_PATHS = {
+        user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+        building: '<rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22v-4h6v4"/><line x1="8" y1="6" x2="8" y2="6"/><line x1="12" y1="6" x2="12" y2="6"/><line x1="16" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10"/><line x1="12" y1="10" x2="12" y2="10"/><line x1="16" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="16" y1="14" x2="16" y2="14"/>',
+        tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7" y2="7"/>',
+        calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+        package: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+        bag: '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+        pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+        list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3" y2="6"/><line x1="3" y1="12" x2="3" y2="12"/><line x1="3" y1="18" x2="3" y2="18"/>',
+        check: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+        truck: '<rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+        file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+      };
+      const icon = (name) => {
+        const p = ICON_PATHS[name];
+        return p ? '<svg class="ic ic-' + name + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>' : '';
+      };
+
+      const STATUS_TONE = {
+        Draft: 'neutral', InReview: 'info', Approved: 'success', Rejected: 'danger',
+        Cancelled: 'neutral', Closed: 'success', BudgetReserved: 'info',
+      };
+      const STATUS_LABEL = {
+        Draft: 'Draft', InReview: 'In review', Approved: 'Approved', Rejected: 'Rejected',
+        Cancelled: 'Cancelled', Closed: 'Closed', BudgetReserved: 'Budget reserved',
+      };
+      const PO_LABEL = {
+        Ordered: 'Ordered', PartiallyReceived: 'Partially received', Received: 'Received',
+        Invoiced: 'Invoiced', Canceled: 'Canceled',
+      };
+
+      function render() {
+        const root = document.getElementById('root');
+        const data = (window.openai && window.openai.toolOutput) || {};
+        const r = data.requisition;
+        if (!r) {
+          root.innerHTML = '<div class="empty">No requisition found' +
+            (data.query ? ' for "' + esc(data.query) + '"' : '') + '.</div>';
+          return;
+        }
+        const tone = STATUS_TONE[r.status] || 'neutral';
+        const label = STATUS_LABEL[r.status] || r.status;
+
+        const meta = [
+          ['Requester', esc(r.requesterName), 'user'],
+          ['Company', esc(r.company), 'building'],
+          ['Purpose', esc(r.purpose), 'tag'],
+          ['Requested', fmtDay(r.requestedDate), 'calendar'],
+        ].map(([k, v, ic]) => '<div><span>' + icon(ic) + ' ' + k + '</span><strong>' + v + '</strong></div>').join('');
+
+        const steps = (r.approvals || []).length
+          ? '<ul class="timeline">' + r.approvals.map((a) =>
+              '<li class="step"><span class="dot d-' + esc(a.state) + '"></span>' +
+              '<div class="step-body"><div class="step-top">' +
+              '<span class="step-name">' + esc(a.approverName) +
+              ' <span class="step-role">· ' + esc(a.role) + '</span></span>' +
+              '<span class="step-time">' + esc(a.state) +
+              (a.decidedOn ? ' · ' + fmtDate(a.decidedOn) : '') + '</span></div>' +
+              (a.comment ? '<p class="step-comment">' + esc(a.comment) + '</p>' : '') +
+              '</div></li>').join('') + '</ul>'
+          : '<div class="empty">No approval steps.</div>';
+
+        const lines = '<div class="table-wrap"><table><thead><tr><th>#</th><th>Description</th>' +
+          '<th class="num">Qty</th><th class="num">Unit price</th><th class="num">Line total</th></tr></thead><tbody>' +
+          r.lines.map((l) => {
+            const meta = [];
+            if (l.itemNumber) meta.push(icon('package') + ' <span class="mono">' + esc(l.itemNumber) + '</span>');
+            if (l.category) meta.push(icon('tag') + ' ' + esc(l.category));
+            if (l.vendorAccountNumber) meta.push(icon('bag') + ' <span class="mono">' + esc(l.vendorAccountNumber) + '</span>');
+            if (l.requestedDate) meta.push(icon('calendar') + ' ' + esc(fmtDay(l.requestedDate)));
+            if (l.deliveryAddress) meta.push(icon('pin') + ' ' + esc(l.deliveryAddress));
+            const metaLine = meta.length ? '<div class="line-meta">' + meta.join(' · ') + '</div>' : '';
+            return '<tr><td class="line-no">' + esc(l.lineNumber) + '</td>' +
+              '<td class="desc"><div class="line-desc">' + esc(l.description) + '</div>' + metaLine + '</td>' +
+              '<td class="num">' + esc(l.quantity) + ' ' + esc(l.unit || '') + '</td>' +
+              '<td class="num">' + money(l.unitPrice, r.currency) + '</td>' +
+              '<td class="num">' + money(l.lineAmount, r.currency) + '</td></tr>';
+          }).join('') +
+          '</tbody><tfoot><tr>' +
+          '<td class="tfoot-label" colspan="4">Total (' + esc(r.lines.length) + ' line' + (r.lines.length === 1 ? '' : 's') + ')</td>' +
+          '<td class="num tfoot-total">' + money(r.total, r.currency) + '</td>' +
+          '</tr></tfoot></table></div>';
+
+        const pos = (r.purchaseOrders || []).length
+          ? '<h3>' + icon('truck') + 'Connected purchase orders</h3>' + r.purchaseOrders.map((p) =>
+              '<div class="po"><div class="po-main"><div class="po-num">' + esc(p.purchaseOrderNumber) +
+              '</div><div class="po-vendor">' + esc(p.vendorName) + '</div></div>' +
+              '<span class="badge b-info">' + esc(PO_LABEL[p.status] || p.status) + '</span>' +
+              '<span class="req-total" style="font-size:14px">' + money(p.total, r.currency) + '</span></div>').join('')
+          : '';
+
+        const notice = data.copiedFrom
+          ? '<div class="notice">Created as a copy of requisition <strong>' + esc(data.copiedFrom) + '</strong> (Draft, not yet submitted).' +
+            (data.skippedLines ? ' ' + esc(data.skippedLines) + ' line(s) without a catalog item were not copied.' : '') + '</div>'
+          : '';
+        const reorder = r.lines && r.lines.some((l) => l.itemNumber)
+          ? '<div class="actions"><button type="button" class="btn" onclick="reorderRequisition(\'' + esc(r.requisitionNumber) + '\')">' +
+            icon('file') + ' Order again</button></div>'
+          : '';
+
+        root.innerHTML =
+          '<div class="head tone-' + tone + '"><div class="head-main">' +
+          '<div class="req-number">' + icon('file') + ' ' + esc(r.requisitionNumber) + '</div>' +
+          '<h1 class="req-name">' + esc(r.name) + '</h1></div>' +
+          '<span class="badge b-' + tone + '">' + esc(label) + '</span>' +
+          '<div class="req-total">' + money(r.total, r.currency) + '</div></div>' +
+          notice +
+          '<div class="meta">' + meta + '</div>' +
+          (r.businessJustification ? '<p class="justify"><strong>Justification:</strong> ' + esc(r.businessJustification) + '</p>' : '') +
+          reorder +
+          '<h3>' + icon('check') + 'Approval progress</h3>' + steps +
+          '<h3>' + icon('list') + 'Line items (' + esc(r.lines.length) + ')</h3>' + lines +
+          pos;
+      }
+
+      window.addEventListener('openai:set_globals', render);
+      window.reorderRequisition = (number) => {
+        if (window.openai && window.openai.sendFollowUpMessage) {
+          window.openai.sendFollowUpMessage({ prompt: 'Create a new requisition as a copy of requisition ' + number });
+        }
+      };
+      render();
+    </script>
+  </body>
+</html>

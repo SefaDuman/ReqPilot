@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Purchase Orders</title>
+    <style>
+      :root {
+        --brand: #2563eb;
+        --line: #e5e7eb;
+        --muted: #6b7280;
+        --text: #111827;
+        --bg: #ffffff;
+        --panel: #f9fafb;
+        --card: #ffffff;
+        --ok: #059669;
+        --ok-bg: #ecfdf5;
+        --info: #1d4ed8;
+        --info-bg: #eff6ff;
+        --warn: #b45309;
+        --warn-bg: #fffbeb;
+        --bad: #b91c1c;
+        --bad-bg: #fef2f2;
+        --track: #e5e7eb;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --line: #2f3542;
+          --muted: #9ca3af;
+          --text: #f3f4f6;
+          --bg: #0f1218;
+          --panel: #171b24;
+          --card: #141821;
+          --ok: #34d399;
+          --ok-bg: #0f2a22;
+          --info: #93c5fd;
+          --info-bg: #14233d;
+          --warn: #fbbf24;
+          --warn-bg: #2d2410;
+          --bad: #fca5a5;
+          --bad-bg: #321616;
+          --track: #2f3542;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        font-size: 14px;
+      }
+      .wrap { padding: 16px; max-width: 860px; margin: 0 auto; }
+      .mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
+      .ic { width: 14px; height: 14px; vertical-align: -2px; flex: none; }
+
+      /* Header */
+      .page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+      .page-icon {
+        width: 40px; height: 40px; border-radius: 10px; flex: none;
+        background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
+        display: grid; place-items: center;
+      }
+      .page-icon .ic { width: 20px; height: 20px; }
+      .page-title { margin: 0; font-size: 18px; font-weight: 700; }
+      .page-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+      .page-sub strong { color: var(--text); font-weight: 600; }
+
+      /* KPI tiles */
+      .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 16px; }
+      .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+      .kpi span { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+      .kpi strong { display: block; font-size: 18px; margin-top: 2px; }
+      .kpi.accent strong { color: var(--brand); }
+
+      /* PO card */
+      .po {
+        background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+        padding: 14px; margin-bottom: 12px; border-left: 4px solid var(--track);
+      }
+      .po.s-Ordered { border-left-color: #3b82f6; }
+      .po.s-PartiallyReceived { border-left-color: #f59e0b; }
+      .po.s-Received { border-left-color: #10b981; }
+      .po.s-Invoiced { border-left-color: #059669; }
+      .po.s-Canceled { border-left-color: #ef4444; }
+      .po-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .avatar {
+        width: 38px; height: 38px; border-radius: 50%; flex: none; color: #fff;
+        display: grid; place-items: center; font-weight: 700; font-size: 13px;
+      }
+      .po-id { flex: 1 1 200px; min-width: 0; }
+      .po-num { font-weight: 700; font-size: 15px; }
+      .po-vendor { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .po-amount { text-align: right; }
+      .po-amount strong { display: block; font-size: 17px; white-space: nowrap; }
+      .badge {
+        display: inline-block; padding: 2px 10px; border-radius: 999px;
+        font-size: 12px; font-weight: 600; white-space: nowrap;
+      }
+      .b-Ordered { background: var(--info-bg); color: var(--info); }
+      .b-PartiallyReceived { background: var(--warn-bg); color: var(--warn); }
+      .b-Received, .b-Invoiced { background: var(--ok-bg); color: var(--ok); }
+      .b-Canceled { background: var(--bad-bg); color: var(--bad); }
+
+      /* Stepper */
+      .stepper { display: flex; align-items: flex-start; margin: 16px 4px 6px; }
+      .step { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; position: relative; min-width: 0; }
+      .step:not(:last-child)::after {
+        content: ''; position: absolute; top: 11px; left: calc(50% + 14px); right: calc(-50% + 14px);
+        height: 3px; border-radius: 2px; background: var(--track);
+      }
+      .step.done:not(:last-child)::after { background: var(--ok); }
+      .node {
+        width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--card); border: 2px solid var(--track); color: var(--muted); z-index: 1;
+        font-size: 11px; font-weight: 700;
+      }
+      .step.done .node { background: var(--ok); border-color: var(--ok); color: #fff; }
+      .step.current .node { border-color: var(--brand); color: var(--brand); box-shadow: 0 0 0 4px rgba(37, 99, 235, .15); }
+      .step.partial .node { border-color: #f59e0b; color: #b45309; box-shadow: 0 0 0 4px rgba(245, 158, 11, .18); }
+      .node .ic { width: 13px; height: 13px; }
+      .step-label { margin-top: 6px; font-size: 12px; font-weight: 600; text-align: center; }
+      .step.todo .step-label { color: var(--muted); font-weight: 500; }
+      .step-note { font-size: 11px; color: var(--muted); text-align: center; }
+      .cancel-bar {
+        margin: 14px 0 6px; padding: 8px 12px; border-radius: 8px; background: var(--bad-bg);
+        color: var(--bad); font-weight: 600; font-size: 13px;
+      }
+
+      /* Quantity bars */
+      .bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 18px; margin: 12px 0 4px; }
+      .bar-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+      .bar-row strong { color: var(--text); font-weight: 600; }
+      .bar { height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
+      .bar > i { display: block; height: 100%; border-radius: 999px; background: var(--brand); }
+      .bar.inv > i { background: var(--ok); }
+
+      /* Meta chips */
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+        background: var(--panel); border: 1px solid var(--line); font-size: 12px; color: var(--muted);
+      }
+      .chip strong { color: var(--text); font-weight: 600; }
+
+      /* Lines */
+      details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+      summary {
+        cursor: pointer; font-size: 12px; font-weight: 600; color: var(--brand); list-style: none;
+        display: flex; align-items: center; gap: 6px; user-select: none;
+      }
+      summary::-webkit-details-marker { display: none; }
+      summary .chev { transition: transform .15s; }
+      details[open] summary .chev { transform: rotate(90deg); }
+      .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: top; }
+      th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; white-space: nowrap; }
+      td.num, th.num { text-align: right; white-space: nowrap; }
+      td.desc { min-width: 170px; }
+      .l-sub { color: var(--muted); font-size: 11px; margin-top: 2px; }
+      tfoot td { border-bottom: none; border-top: 2px solid var(--line); font-weight: 700; }
+      .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+      .dot.Ordered { background: #3b82f6; } .dot.PartiallyReceived { background: #f59e0b; }
+      .dot.Received, .dot.Invoiced { background: #10b981; } .dot.Canceled { background: #ef4444; }
+
+      /* States */
+      .state { text-align: center; padding: 34px 16px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); }
+      .state .big { width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); }
+      .state .big .ic { width: 22px; height: 22px; }
+      .state h2 { margin: 0 0 4px; font-size: 15px; color: var(--text); }
+      .state p { margin: 0; font-size: 13px; }
+      .state.err .big { background: var(--bad-bg); color: var(--bad); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap" id="root"><div class="state"><p>Loading…</p></div></div>
+    <script>
+      const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const money = (v, cur) =>
+        new Intl.NumberFormat('en-US', { style: 'currency', currency: cur || 'USD', maximumFractionDigits: 2 }).format(v || 0);
+      const qty = (v) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(v || 0);
+      const day = (iso) => {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        return isNaN(d) ? esc(String(iso).slice(0, 10)) : d.toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+      };
+
+      const ICONS = {
+        truck: '<rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+        check: '<polyline points="20 6 9 17 4 12"/>',
+        building: '<rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22v-4h6v4"/>',
+        calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+        list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3" y2="6"/><line x1="3" y1="12" x2="3" y2="12"/><line x1="3" y1="18" x2="3" y2="18"/>',
+        chevron: '<polyline points="9 18 15 12 9 6"/>',
+        alert: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12" y2="16"/>',
+        inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+      };
+      const icon = (name, cls) =>
+        '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+
+      const LABEL = {
+        Ordered: 'Ordered', PartiallyReceived: 'Partially received', Received: 'Received',
+        Invoiced: 'Invoiced', Canceled: 'Canceled',
+      };
+      const AVATAR = ['#2563eb', '#7c3aed', '#0891b2', '#0d9488', '#d97706', '#e11d48', '#4f46e5', '#059669'];
+      const avatar = (name) => {
+        const words = String(name || '?').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).filter(Boolean);
+        const initials = ((words[0] || '?')[0] + (words[1] ? words[1][0] : '')).toUpperCase();
+        let h = 0;
+        for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        return '<div class="avatar" style="background:' + AVATAR[h % AVATAR.length] + '">' + esc(initials) + '</div>';
+      };
+
+      function stepper(po) {
+        if (po.status === 'Canceled') return '<div class="cancel-bar">This purchase order was canceled.</div>';
+        const received = po.status === 'Received' || po.status === 'Invoiced';
+        const invoiced = po.status === 'Invoiced';
+        const steps = [
+          { label: 'Ordered', done: true },
+          { label: 'Received', done: received, partial: po.status === 'PartiallyReceived',
+            note: po.status === 'PartiallyReceived' && po.quantity ? Math.round((po.received / po.quantity) * 100) + '%' : '' },
+          { label: 'Invoiced', done: invoiced },
+        ];
+        const currentIdx = steps.findIndex((s) => !s.done);
+        return '<div class="stepper">' + steps.map((s, i) => {
+          const cls = s.done ? 'done' : s.partial ? 'partial' : i === currentIdx ? 'current' : 'todo';
+          return '<div class="step ' + cls + '"><div class="node">' + (s.done ? icon('check') : i + 1) + '</div>' +
+            '<div class="step-label">' + s.label + '</div>' +
+            (s.note ? '<div class="step-note">' + s.note + ' received</div>' : '') + '</div>';
+        }).join('') + '</div>';
+      }
+
+      function bars(po) {
+        if (po.status === 'Canceled' || !po.quantity) return '';
+        const pct = (v) => Math.max(0, Math.min(100, Math.round((v / po.quantity) * 100)));
+        const row = (label, v, cls) =>
+          '<div><div class="bar-row"><span>' + label + '</span><strong>' + qty(v) + ' / ' + qty(po.quantity) + '</strong></div>' +
+          '<div class="bar ' + cls + '"><i style="width:' + pct(v) + '%"></i></div></div>';
+        return '<div class="bars">' + row('Received', po.received, '') + row('Invoiced', po.invoiced, 'inv') + '</div>';
+      }
+
+      function linesTable(po) {
+        const total = po.lines.filter((l) => l.status !== 'Canceled' || po.status === 'Canceled')
+          .reduce((s, l) => s + l.lineAmount, 0);
+        const rows = po.lines.map((l) =>
+          '<tr><td class="num">' + esc(l.lineNumber) + '</td>' +
+          '<td class="desc"><div>' + esc(l.description) + '</div>' +
+          '<div class="l-sub">' + (l.itemNumber ? '<span class="mono">' + esc(l.itemNumber) + '</span>' : '') +
+          (l.deliveryDate ? (l.itemNumber ? ' · ' : '') + 'Delivery ' + day(l.deliveryDate) : '') + '</div></td>' +
+          '<td class="num">' + qty(l.quantity) + (l.unit ? ' ' + esc(l.unit) : '') + '</td>' +
+          '<td class="num">' + qty(l.received) + '</td>' +
+          '<td class="num">' + money(l.unitPrice, po.currency) + '</td>' +
+          '<td class="num">' + money(l.lineAmount, po.currency) + '</td>' +
+          '<td><span class="dot ' + esc(l.status) + '"></span>' + esc(LABEL[l.status] || l.status) + '</td></tr>').join('');
+        return '<details' + (po.lines.length <= 3 ? ' open' : '') + '><summary>' +
+          '<span class="chev">' + icon('chevron') + '</span>' + icon('list') + ' Line items (' + po.lines.length + ')</summary>' +
+          '<div class="table-wrap"><table><thead><tr><th class="num">#</th><th>Item</th><th class="num">Qty</th>' +
+          '<th class="num">Received</th><th class="num">Unit price</th><th class="num">Amount</th><th>Status</th></tr></thead>' +
+          '<tbody>' + rows + '</tbody><tfoot><tr><td colspan="5" class="num">Total</td><td class="num">' +
+          money(total, po.currency) + '</td><td></td></tr></tfoot></table></div></details>';
+      }
+
+      function poCard(po) {
+        const chips = [
+          po.company ? '<span class="chip">' + icon('building') + ' <strong>' + esc(po.company) + '</strong></span>' : '',
+          po.createdOn ? '<span class="chip">' + icon('calendar') + ' Created <strong>' + day(po.createdOn) + '</strong></span>' : '',
+          po.deliveryDate ? '<span class="chip">' + icon('truck') + ' Delivery <strong>' + day(po.deliveryDate) + '</strong></span>' : '',
+          po.vendorAccount ? '<span class="chip">Vendor <strong class="mono">' + esc(po.vendorAccount) + '</strong></span>' : '',
+        ].join('');
+        return '<section class="po s-' + esc(po.status) + '">' +
+          '<div class="po-top">' + avatar(po.vendorName) +
+          '<div class="po-id"><div class="po-num mono">PO ' + esc(po.purchaseOrderNumber) + '</div>' +
+          '<div class="po-vendor">' + esc(po.vendorName) + '</div></div>' +
+          '<div class="po-amount"><strong>' + money(po.total, po.currency) + '</strong>' +
+          '<span class="badge b-' + esc(po.status) + '">' + esc(LABEL[po.status] || po.status) + '</span></div></div>' +
+          stepper(po) + bars(po) + '<div class="chips">' + chips + '</div>' + linesTable(po) + '</section>';
+      }
+
+      function state(kind, title, text) {
+        return '<div class="state ' + (kind === 'err' ? 'err' : '') + '"><div class="big">' +
+          icon(kind === 'err' ? 'alert' : 'inbox') + '</div><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p></div>';
+      }
+
+      function render() {
+        const root = document.getElementById('root');
+        const data = (window.openai && window.openai.toolOutput) || {};
+        const pos = data.purchaseOrders || [];
+        const s = data.summary || {};
+        const scope = data.requisitionNumber
+          ? 'Requisition <strong>' + esc(data.requisitionNumber) + '</strong>' + (data.requisitionName ? ' · ' + esc(data.requisitionName) : '')
+          : data.query ? 'Search: <strong>' + esc(data.query) + '</strong>' : '';
+
+        const head = '<div class="page-head"><div class="page-icon">' + icon('truck') + '</div><div>' +
+          '<h1 class="page-title">Purchase orders</h1><div class="page-sub">' + scope + '</div></div></div>';
+
+        if (data.error) {
+          root.innerHTML = head + state('err', 'Purchase orders unavailable', data.error);
+          return;
+        }
+        if (!pos.length) {
+          root.innerHTML = head + state('empty', 'No purchase orders yet',
+            data.requisitionNumber
+              ? 'Requisition ' + data.requisitionNumber + ' has not been converted to a purchase order.'
+              : 'No purchase order matched your request.');
+          return;
+        }
+
+        const done = (s.received || 0) + (s.invoiced || 0);
+        const kpis = '<div class="kpis">' +
+          '<div class="kpi"><span>Purchase orders</span><strong>' + esc(s.count) + '</strong></div>' +
+          '<div class="kpi accent"><span>Total value</span><strong>' + money(s.total, s.currency) + '</strong></div>' +
+          '<div class="kpi"><span>In progress</span><strong>' + esc(s.open || 0) + '</strong></div>' +
+          '<div class="kpi"><span>Received / invoiced</span><strong>' + esc(done) + '</strong></div></div>';
+
+        root.innerHTML = head + (pos.length > 1 ? kpis : '') + pos.map(poCard).join('');
+      }
+
+      window.addEventListener('openai:set_globals', render);
+      render();
+    </script>
+  </body>
+</html>

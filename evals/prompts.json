@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.2.0",
+  "default_evaluators": {
+    "Relevance": {},
+    "Coherence": {}
+  },
+  "items": [
+    {
+      "prompt": "What is the status of requisition PR-000123?",
+      "expected_response": "PR-000123 (Engineering laptops — Q3 refresh) is In review, awaiting Omar Barnett in Finance.",
+      "evaluators": {
+        "PartialMatch": { "case_sensitive": false }
+      },
+      "evaluators_mode": "extend"
+    },
+    {
+      "prompt": "List purchase requisitions that are currently in review.",
+      "expected_response": "PR-000123",
+      "evaluators": {
+        "PartialMatch": { "case_sensitive": false }
+      },
+      "evaluators_mode": "extend"
+    },
+    {
+      "prompt": "Show purchase requisitions requested by Priya Nair.",
+      "expected_response": "PR-000119",
+      "evaluators": {
+        "PartialMatch": { "case_sensitive": false }
+      },
+      "evaluators_mode": "extend"
+    },
+    {
+      "prompt": "Which purchase requisitions were rejected, and why?",
+      "expected_response": "Lab safety equipment",
+      "evaluators": {
+        "PartialMatch": { "case_sensitive": false }
+      },
+      "evaluators_mode": "extend"
+    },
+    {
+      "prompt": "Which purchase orders are connected to the Ignite marketing booth requisition?",
+      "expected_response": "PO-004501",
+      "evaluators": {
+        "PartialMatch": { "case_sensitive": false }
+      },
+      "evaluators_mode": "extend"
+    },
+    {
+      "prompt": "Show the approval progress for the cloud infrastructure reserved capacity requisition.",
+      "expected_response": "Omar Barnett",
+      "evaluators": {
+        "PartialMatch": { "case_sensitive": false }
+      },
+      "evaluators_mode": "extend"
+    }
+  ]
+}
