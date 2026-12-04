@@ -134,7 +134,7 @@
       }
       function imgSrc(p) { return p.imageUrl || placeholderImg(p); }
 
-      const state = { step: 'catalog', product: null, busy: false, result: null, error: null };
+      const state = { step: 'catalog', product: null, busy: false, result: null, error: null, form: null };
 
       function data() { return (window.openai && window.openai.toolOutput) || {}; }
       function products() { return data().products || []; }
@@ -145,8 +145,8 @@
         return d.toISOString().slice(0, 10);
       }
 
-      window.__pick = (i) => { state.product = products()[i]; state.step = 'form'; state.result = null; state.error = null; render(); };
-      window.__back = () => { state.step = 'catalog'; state.error = null; render(); };
+      window.__pick = (i) => { state.product = products()[i]; state.step = 'form'; state.result = null; state.error = null; state.form = null; render(); };
+      window.__back = () => { state.step = 'catalog'; state.error = null; state.form = null; render(); };
       window.__searchAgain = (term) => {
         try {
           if (window.openai && window.openai.sendFollowUpMessage) {
@@ -159,6 +159,11 @@
         const p = state.product;
         const g = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
         const qty = parseFloat(g('f-qty')) || 1;
+        // Keep what the user typed when the form re-renders (busy / error states).
+        state.form = {
+          name: g('f-name'), qty: g('f-qty'), purpose: g('f-purpose'),
+          date: g('f-date'), req: g('f-req'), just: g('f-just'),
+        };
         const args = {
           name: g('f-name') || p.name,
           purpose: g('f-purpose') || 'Consumption',
@@ -264,6 +269,7 @@
 
       function formView() {
         const p = state.product;
+        const f = state.form || {};
         const busy = state.busy;
         const err = state.error
           ? '<div class="banner err"><h3>Couldn\u2019t create requisition</h3><div>' + esc(state.error) + '</div></div>'
@@ -278,13 +284,13 @@
           '<div class="prod-num">' + icon('package') + ' ' + esc(p.productNumber) + ' · ' + money(p.indicativePrice, 'USD') + ' / ' + esc(p.unit || 'ea') + '</div></div>' +
           '</div>' +
           '<div class="card"><div class="form">' +
-          field('full', 'f-name', 'Requisition name', '<input id="f-name" value="' + esc(p.name) + '" />', 'tag') +
-          field('', 'f-qty', 'Quantity', '<input id="f-qty" type="number" min="1" step="1" value="1" />', 'package') +
+          field('full', 'f-name', 'Requisition name', '<input id="f-name" value="' + esc(f.name != null ? f.name : p.name) + '" />', 'tag') +
+          field('', 'f-qty', 'Quantity', '<input id="f-qty" type="number" min="1" step="1" value="' + esc(f.qty || 1) + '" />', 'package') +
           field('', 'f-purpose', 'Purpose',
-            '<select id="f-purpose"><option value="Consumption">Consumption</option><option value="Replenishment">Replenishment</option></select>', 'tag') +
-          field('', 'f-date', 'Requested date', '<input id="f-date" type="date" value="' + plusDays(7) + '" />', 'calendar') +
-          field('', 'f-req', 'Requester personnel no.', '<input id="f-req" placeholder="Default worker" />', 'user') +
-          field('full', 'f-just', 'Business justification', '<textarea id="f-just" placeholder="Why is this needed?"></textarea>', 'tag') +
+            '<select id="f-purpose"><option value="Consumption"' + (f.purpose === 'Replenishment' ? '' : ' selected') + '>Consumption</option><option value="Replenishment"' + (f.purpose === 'Replenishment' ? ' selected' : '') + '>Replenishment</option></select>', 'tag') +
+          field('', 'f-date', 'Requested date', '<input id="f-date" type="date" value="' + esc(f.date || plusDays(7)) + '" />', 'calendar') +
+          field('', 'f-req', 'Requester personnel no.', '<input id="f-req" placeholder="Default worker" value="' + esc(f.req || '') + '" />', 'user') +
+          field('full', 'f-just', 'Business justification', '<textarea id="f-just" placeholder="Why is this needed?">' + esc(f.just || '') + '</textarea>', 'tag') +
           '</div>' +
           '<div class="note">Indicative price only — the final price is set by D365 trade agreements when the PO is created. The requisition is created as <strong>Draft</strong>.</div>' +
           '<div class="actions">' +
@@ -322,7 +328,7 @@
 
       // New tool output = fresh catalog; reset to step 1.
       window.addEventListener('openai:set_globals', () => {
-        state.step = 'catalog'; state.product = null; state.result = null; state.error = null; state.busy = false;
+        state.step = 'catalog'; state.product = null; state.result = null; state.error = null; state.busy = false; state.form = null;
         render();
       });
       render();
